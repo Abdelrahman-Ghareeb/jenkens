@@ -1,28 +1,35 @@
 pipeline {
     agent any
     tools { maven 'mvnn' }
+     environment {
+             JAVA_HOME = '/usr/lib/jvm/java-17-openjdk-amd64'
+             PATH = "${JAVA_HOME}/bin:${env.PATH}"
+         }
 
-    stages {
-        stage('Build')   { steps { script { mvn('clean compile') } } }
-        stage('Test')    { steps { script { mvn('test') } } }
-        stage('Package') { steps { script { mvn('package -DskipTests') } } }
-        stage('Run') {
-            steps {
-                script {
-                    def cmd = 'java -jar target/jenkins-demo-1.0.jar'
-                    if (isUnix()) { sh cmd } else { bat cmd }
-                }
-            }
-        }
-    }
+         stages {
+             stage('Check Java') {
+                 steps { sh 'mvn -version' }
+             }
+             stage('Build') {
+                 steps { sh 'mvn -B clean compile' }
+             }
+             stage('Test') {
+                 steps { sh 'mvn -B test' }
+             }
+             stage('Package') {
+                 steps { sh 'mvn -B package -DskipTests' }
+             }
+             stage('Run') {
+                 steps { sh 'java -jar target/jenkins-demo-1.0.jar' }
+             }
+         }
 
-    post {
-        always  { junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml' }
-        success { archiveArtifacts 'target/*.jar' }
-    }
-}
-
-// works on Windows and Linux/macOS
-def mvn(String goals) {
-    if (isUnix()) { sh "mvn -B ${goals}" } else { bat "mvn -B ${goals}" }
-}
+         post {
+             always {
+                 junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
+             }
+             success {
+                 archiveArtifacts 'target/*.jar'
+             }
+         }
+     }
