@@ -1,6 +1,6 @@
 pipeline {
     agent any
-    tools { maven 'Maven3' }
+    tools { maven 'mvnn' }
 
     stages {
         stage('Build')   { steps { script { mvn('clean compile') } } }
